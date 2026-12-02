@@ -256,6 +256,32 @@ def test_brand_is_aarstiderne_lager(browser, base):
     page.screenshot(path=os.path.join(OUT, 'home.png'))
     ctx.close()
 
+@ui
+def test_update_applies_without_manual_steps(browser, base):
+    import shutil, tempfile, re
+    tmp = tempfile.mkdtemp()
+    shutil.copytree(ROOT, tmp, dirs_exist_ok=True)
+    socketserver.TCPServer.allow_reuse_address = True
+    srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=tmp))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    url = f'http://127.0.0.1:{srv.server_address[1]}/'
+    try:
+        ctx, page, errors = new_page(browser, url)
+        page.evaluate("navigator.serviceWorker.ready.then(()=>1)")
+        page.reload()
+        assert page.evaluate("!!navigator.serviceWorker.controller")
+        # publish a new version
+        idx = os.path.join(tmp, 'index.html'); sw = os.path.join(tmp, 'sw.js')
+        html = open(idx).read().replace('<title>Aarstiderne Lager</title>', '<title>Ny version</title>')
+        swsrc = re.sub(r"const VERSION = '[^']+';", "const VERSION = 'test-next';", open(sw).read())
+        open(idx, 'w').write(html)
+        open(sw, 'w').write(swsrc)
+        page.reload()   # old SW serves old page, finds update, reloads itself
+        page.wait_for_function("document.title === 'Ny version'", timeout=15000)
+        ctx.close()
+    finally:
+        srv.shutdown(); shutil.rmtree(tmp, ignore_errors=True)
+
 def main(names):
     srv, base = serve()
     failed = 0
