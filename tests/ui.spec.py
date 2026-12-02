@@ -178,6 +178,22 @@ def test_label_prints_one_page(browser, base):
         assert 'A_BARRIT' in r.pages[0].extract_text()
     ctx.close()
 
+@ui
+def test_offline(browser, base):
+    ctx, page, errors = new_page(browser, base)
+    ok = page.evaluate("Promise.race([navigator.serviceWorker.ready.then(()=>true), new Promise(r=>setTimeout(()=>r(false),5000))])")
+    assert ok, 'service worker never became ready'
+    page.reload()
+    assert page.evaluate("navigator.serviceWorker.controller !== null"), 'page not controlled by service worker'
+    ctx.set_offline(True)
+    for h in ['#/', '#/count/g10l/3', '#/label', '#/login', '#/summary']:
+        page.goto(base + h)
+        expect(page.locator('main h1, main .sign').first).to_be_visible()
+    m = page.evaluate("fetch('manifest.webmanifest').then(r=>r.json())")
+    assert m['display'] == 'standalone' and any(i['sizes'] == '512x512' for i in m['icons'])
+    assert page.locator('link[rel=apple-touch-icon]').count() == 1
+    ctx.close()
+
 def main(names):
     srv, base = serve()
     failed = 0

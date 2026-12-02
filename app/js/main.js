@@ -53,3 +53,6 @@ export function render() {
 window.addEventListener('hashchange', render);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && root.dataset.path === 'login') render(); });
 render();
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+try { navigator.storage?.persist?.(); } catch {}
