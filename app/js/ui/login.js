@@ -16,7 +16,7 @@ export function renderLogin(root, { state, update }) {
   keepAwake(true);
   const L = state.login;
   const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Præfiks' });
-  const num = h('input', { id: 'num', class: 'bignum', inputmode: 'numeric', pattern: '[0-9]*', maxlength: '2', autocomplete: 'off', value: L.num, placeholder: '7' });
+  const num = h('input', { id: 'num', class: 'bignum', inputmode: 'numeric', pattern: '[0-9]*', maxlength: '2', autocomplete: 'off', value: L.num, placeholder: '4' });
   const pass = h('input', { id: 'pass', inputmode: 'numeric', autocomplete: 'off', value: L.pass });
   const codes = h('div', {});
 

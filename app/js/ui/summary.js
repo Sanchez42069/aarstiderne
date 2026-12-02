@@ -34,7 +34,7 @@ export function renderSummary(root, { state, update, getState }) {
     back('#/', 'Forside'),
     h('h1', {}, 'Samlet oversigt'),
     started ? h('p', { class: 'banner' }, 'Tallene ligger kun på denne telefon. Husk at eksportere, når du er færdig.') : null,
-    h('p', { class: 'muted' }, `${p.done} af ${p.total} rækker færdige`),
+    h('p', { class: 'muted' }, `Hal 1 · ${p.done} af ${p.total} rækker færdige`),
     h('section', { class: 'panel' },
       TYPES.map(x => kv(x.name, fmt(t[x.id]), { 'data-total': x.id }))),
     h('h2', {}, 'EUR-paller fordelt'),

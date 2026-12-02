@@ -1,6 +1,6 @@
-# JBK Hal 1: lager-app
+# Aarstiderne Lager
 
-En app til iPhone, der virker uden net. Den har fire dele: emballageoptælling, samlet oversigt med eksport, etiketgenerator og scanner-login med stregkoder.
+En app til iPhone, der virker uden net. Den har fire dele: emballageoptælling (Hal 1), samlet oversigt med eksport, etiketgenerator og scanner-login med stregkoder.
 
 Al data gemmes kun på telefonen. Appen har ingen server og ingen login.
 
@@ -24,7 +24,7 @@ På en gratis GitHub-konto virker Pages kun, hvis repoet er **public**. Er det p
 ## Installér på iPhone
 1. Åbn adressen i **Safari** (skal være Safari).
 2. Tryk **Del** → **Føj til hjemmeskærm** → **Tilføj**.
-3. Åbn appen fra ikonet **Hal 1** **én gang, mens du har net** (fx derhjemme på wifi). Først derefter virker den uden net.
+3. Åbn appen fra ikonet **Lager** **én gang, mens du har net** (fx derhjemme på wifi). Først derefter virker den uden net.
 
 Åbn altid appen fra ikonet. Tallene, der gemmes i appen, er adskilt fra dem i Safari.
 
@@ -32,7 +32,7 @@ På en gratis GitHub-konto virker Pages kun, hvis repoet er **public**. Er det p
 - **Optælling:** "–" betyder ikke optalt, 0 betyder ingen. "Færdig, næste" markerer rækken og går videre til den næste.
 - **Eksport:** Tryk **Samlet oversigt → Eksportér (CSV)**. Filen kan åbnes i Excel og deles via mail, Teams osv. Tallene ligger kun på telefonen, så eksportér, når du er færdig.
 - **Nulstil:** Sletter alle tal og alle Færdig-markeringer. Drikkeliste og scanner-login bevares.
-- **Scanner-login:** Vælg SCAN, JBK eller VIK og skriv nummeret (7 giver `SCAN7`). Skru op for lysstyrken på skærmen, hvis scanneren har svært ved at læse koden.
+- **Scanner-login:** Vælg SCAN, JBK eller VIK og skriv nummeret. SCAN og VIK får altid to cifre (4 giver `SCAN04`), JBK får ikke foranstillet nul (7 giver `JBK7`). Skru op for lysstyrken på skærmen, hvis scanneren har svært ved at læse koden.
 - **Etiketter:** Indstil etiketstørrelsen under "Etiketstørrelse". Brug **Print** (AirPrint) eller **Del som billede**, hvis du vil sende den til etiketprinterens egen app.
 
 ## Opdatering af appen

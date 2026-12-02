@@ -38,6 +38,9 @@ def test_home_and_login(browser, base):
     num = page.get_by_label('Nummer')
     num.fill('7')
     expect(page.locator('#user-code-text')).to_have_text('JBK7')
+    page.get_by_role('button', name='SCAN').click()
+    expect(page.locator('#user-code-text')).to_have_text('SCAN07')
+    page.get_by_role('button', name='JBK').click()
     expect(page.locator('#pass-code-text')).to_have_text('0000')
     assert page.locator('.barcode svg').count() == 2
     num.press_sequentially('a9')
@@ -188,7 +191,7 @@ def test_offline(browser, base):
     ctx.set_offline(True)
     for h in ['#/', '#/count/g10l/3', '#/label', '#/login', '#/summary']:
         page.goto(base + h)
-        expect(page.locator('main h1, main .sign').first).to_be_visible()
+        expect(page.locator('main h1, main .sign, main .cards').first).to_be_visible()
     m = page.evaluate("fetch('manifest.webmanifest').then(r=>r.json())")
     assert m['display'] == 'standalone' and any(i['sizes'] == '512x512' for i in m['icons'])
     assert page.locator('link[rel=apple-touch-icon]').count() == 1
@@ -238,6 +241,19 @@ def test_counter_buttons_do_not_zoom(browser, base):
     page.goto(base + '#/count/g08u/0')
     ta = page.locator('.step').first.evaluate("e => getComputedStyle(e).touchAction")
     assert ta == 'manipulation', ta
+    ctx.close()
+
+@ui
+def test_brand_is_aarstiderne_lager(browser, base):
+    ctx, page, errors = new_page(browser, base)
+    assert page.title() == 'Aarstiderne Lager', page.title()
+    expect(page.locator('.brand')).to_have_text('Aarstiderne Lager')
+    expect(page.get_by_text('Hal 1 · 0 af 59 rækker')).to_be_visible()
+    m = page.evaluate("fetch('manifest.webmanifest').then(r=>r.json())")
+    assert m['name'] == 'Aarstiderne Lager' and m['short_name'] == 'Lager', m
+    assert page.locator('meta[name=apple-mobile-web-app-title]').get_attribute('content') == 'Lager'
+    assert 'JBK' not in page.content()
+    page.screenshot(path=os.path.join(OUT, 'home.png'))
     ctx.close()
 
 def main(names):
