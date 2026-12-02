@@ -13,3 +13,13 @@ test('service worker precaches every app file', () => {
   assert.deepEqual([...list].filter(f => f !== './').sort(), files.sort());
   assert.ok(list.includes('./'));
 });
+
+test('install bypasses the HTTP cache so updates get fresh files', () => {
+  const src = readFileSync(join(APP, 'sw.js'), 'utf8');
+  assert.match(src, /new Request\(u, \{ cache: 'reload' \}\)/);
+});
+test('page reloads once when a new service worker takes over', () => {
+  const src = readFileSync(join(APP, 'js/main.js'), 'utf8');
+  assert.match(src, /controllerchange/);
+  assert.match(src, /location\.reload\(\)/);
+});
