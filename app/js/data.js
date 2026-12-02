@@ -45,3 +45,5 @@ export const LOCATIONS = ['A_BARRIT', 'A_STAMHOLM', 'A_AARHUS', 'A_HVIDOVRE'];
 export const BARCODE_PREFIX = '70260066';
 export const LOGIN_PREFIXES = ['SCAN', 'JBK', 'VIK'];
 export const TOTAL_ROWS = SIDES.reduce((a, s) => a + s.rows.length, 0);
+export const KCODE_RE = /^[A-Z0-9]{1,20}$/;
+export const PASS_RE = /^[\x20-\x7e]{1,20}$/;

@@ -1,7 +1,8 @@
 import { h, back } from './util.js';
+import { KCODE_RE } from '../data.js';
 
 export const normKcode = k => String(k ?? '').trim().toUpperCase();
-export const validKcode = k => /^[A-Z0-9]{1,20}$/.test(k);
+export const validKcode = k => KCODE_RE.test(k);
 
 export function renderDrinks(root, { state, update }) {
   let editing = null;

@@ -46,7 +46,16 @@ export function render() {
   root.replaceChildren();
   root.dataset.path = path;
   barTitle.textContent = typeof hit[2] === 'function' ? hit[2](params, state) : hit[2];
-  cleanup = hit[1](root, { state, update, go, params, getState }) || null;
+  try {
+    cleanup = hit[1](root, { state, update, go, params, getState }) || null;
+  } catch (err) {
+    console.error(err);
+    cleanup = null;
+    root.replaceChildren();
+    const h1 = document.createElement('h1'); h1.textContent = 'Siden kunne ikke vises';
+    const a = document.createElement('a'); a.href = '#/'; a.className = 'btn'; a.textContent = 'Gå til forside';
+    root.append(h1, a);
+  }
   window.scrollTo(0, scrollY);
 }
 

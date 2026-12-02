@@ -46,7 +46,7 @@ export function renderRows(root, { state, params }) {
   );
 }
 
-export function renderRow(root, { state, update, go, params }) {
+export function renderRow(root, { state, update, go, params, getState }) {
   const side = sideById(params[0]);
   const idx = Number(params[1]);
   if (!side || !(idx >= 0 && idx < side.rows.length)) { go('#/count'); return; }
@@ -54,24 +54,34 @@ export function renderRow(root, { state, update, go, params }) {
   const [from, to] = side.rows[idx].split(' til ');
 
   const line = t => {
-    const v = getVal(state, side.id, idx, t.id);
-    const valBtn = h('button', { type: 'button', class: 'val' + (v > 1000 ? ' hi' : '') + (v === null ? ' none' : ''), 'aria-label': `${t.name} antal` }, fmt(v));
-    valBtn.addEventListener('click', () => {
-      const inp = h('input', { class: 'val-in', inputmode: 'numeric', pattern: '[0-9]*', 'aria-label': `Antal ${t.name}`, value: v ?? '' });
-      let committed = false;
-      const commit = () => {
-        if (committed) return; committed = true;
-        const raw = inp.value.replace(/\D/g, '');
-        update(s => setVal(s, side.id, idx, t.id, raw === '' ? null : Number(raw)));
+    const valBtn = v => {
+      const b = h('button', { type: 'button', class: 'val' + (v > 1000 ? ' hi' : '') + (v === null ? ' none' : ''), 'aria-label': `${t.name} antal` }, fmt(v));
+      b.addEventListener('click', () => edit(b));
+      return b;
+    };
+    const edit = btn => {
+      const cur = getVal(getState(), side.id, idx, t.id);
+      const inp = h('input', { class: 'val-in', inputmode: 'numeric', pattern: '[0-9]*', maxlength: '6', 'aria-label': `Antal ${t.name}`, value: cur ?? '' });
+      let done = false;
+      const save = () => {
+        const raw = inp.value.replace(/\D/g, '').slice(0, 6);
+        if (raw !== inp.value) inp.value = raw;
+        update(s => setVal(s, side.id, idx, t.id, raw === '' ? null : Number(raw)), false);
       };
-      inp.addEventListener('keydown', e => { if (e.key === 'Enter') commit(); if (e.key === 'Escape') { committed = true; update(s => s); } });
-      inp.addEventListener('blur', commit);
-      valBtn.replaceWith(inp); inp.focus(); inp.select();
-    });
+      const finish = () => {
+        if (done) return; done = true;
+        save();
+        inp.replaceWith(valBtn(getVal(getState(), side.id, idx, t.id)));
+      };
+      inp.addEventListener('input', save);
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); finish(); } });
+      inp.addEventListener('blur', finish);
+      btn.replaceWith(inp); inp.focus(); inp.select();
+    };
     return h('div', { class: 'line' },
       h('span', { class: 'name' }, t.name),
       h('button', { type: 'button', class: 'step', 'aria-label': `Træk én fra ${t.name}`, onclick: () => update(s => step(s, side.id, idx, t.id, -1)) }, '−'),
-      valBtn,
+      valBtn(getVal(state, side.id, idx, t.id)),
       h('button', { type: 'button', class: 'step', 'aria-label': `Læg én til ${t.name}`, onclick: () => update(s => step(s, side.id, idx, t.id, +1)) }, '+'));
   };
 

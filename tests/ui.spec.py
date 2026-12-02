@@ -194,6 +194,52 @@ def test_offline(browser, base):
     assert page.locator('link[rel=apple-touch-icon]').count() == 1
     ctx.close()
 
+@ui
+def test_typed_value_saved_without_blur(browser, base):
+    ctx, page, errors = new_page(browser, base)
+    page.goto(base + '#/count/g08u/0')
+    page.get_by_role('button', name='EPS-kasse antal').click()
+    page.get_by_label('Antal EPS-kasse').press_sequentially('9')
+    page.reload()
+    expect(page.get_by_role('button', name='EPS-kasse antal')).to_have_text('9')
+    ctx.close()
+
+@ui
+def test_tap_after_typing_is_not_lost(browser, base):
+    ctx, page, errors = new_page(browser, base)
+    page.goto(base + '#/count/g08u/0')
+    page.get_by_role('button', name='EPS-kasse antal').click()
+    page.get_by_label('Antal EPS-kasse').press_sequentially('7')
+    page.get_by_role('button', name='Læg én til EUR-palle (1/1)').tap()
+    expect(page.get_by_role('button', name='EUR-palle (1/1) antal')).to_have_text('1')
+    expect(page.get_by_role('button', name='EPS-kasse antal')).to_have_text('7')
+    page.get_by_role('button', name='½ EUR-palle antal').click()
+    page.get_by_label('Antal ½ EUR-palle').press_sequentially('2')
+    page.get_by_role('button', name='Færdig, næste').tap()
+    expect(page.get_by_text('Række 2 af 5')).to_be_visible()
+    page.goto(base + '#/count/g08u/0')
+    expect(page.get_by_role('button', name='½ EUR-palle antal')).to_have_text('2')
+    expect(page.locator('.tag-done')).to_be_visible()
+    ctx.close()
+
+@ui
+def test_damaged_storage_never_blank(browser, base):
+    ctx, page, errors = new_page(browser, base)
+    page.evaluate("""localStorage.setItem('lager-app', JSON.stringify({v:1,counts:{g08u:{0:{done:true}}},drinks:[{name:'X',kcode:'K\u00f8'}],login:{prefix:'SCAN',num:'1',pass:'p\u00f8l'}}))""")
+    for h in ['#/summary', '#/count/g08u/0', '#/label', '#/login', '#/count/g08u']:
+        page.goto(base + h); page.reload()
+        expect(page.locator('main h1, main .sign').first).to_be_visible()
+    assert not errors, errors
+    ctx.close()
+
+@ui
+def test_counter_buttons_do_not_zoom(browser, base):
+    ctx, page, errors = new_page(browser, base)
+    page.goto(base + '#/count/g08u/0')
+    ta = page.locator('.step').first.evaluate("e => getComputedStyle(e).touchAction")
+    assert ta == 'manipulation', ta
+    ctx.close()
+
 def main(names):
     srv, base = serve()
     failed = 0

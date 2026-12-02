@@ -21,7 +21,7 @@ Appen består kun af filerne i mappen `app/`. De skal ligge på en adresse med *
 ## Installér på iPhone
 1. Åbn adressen i **Safari** (skal være Safari).
 2. Tryk **Del** → **Føj til hjemmeskærm** → **Tilføj**.
-3. Åbn appen fra ikonet **Hal 1**. Herefter virker den uden net.
+3. Åbn appen fra ikonet **Hal 1** **én gang, mens du har net** (fx derhjemme på wifi). Først derefter virker den uden net.
 
 Åbn altid appen fra ikonet. Tallene, der gemmes i appen, er adskilt fra dem i Safari.
 
