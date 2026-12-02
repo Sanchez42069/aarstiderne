@@ -1,5 +1,5 @@
-const VERSION = 'v1';
-const CACHE = 'hal1-' + VERSION;
+const VERSION = 'v2';
+const CACHE = 'lager-' + VERSION;
 const FILES = [
   './',
   './icons/icon-180.png',
@@ -30,7 +30,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k.startsWith('hal1-') && k !== CACHE).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k.startsWith('lager-') && k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 

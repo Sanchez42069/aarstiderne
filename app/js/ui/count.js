@@ -11,18 +11,18 @@ export function renderSides(root, { state }) {
   root.append(
     back('#/', 'Forside'),
     h('h1', {}, 'Optælling'),
-    h('p', { class: 'muted' }, `${p.done} af ${p.total} rækker færdige. Tom = ikke optalt, 0 = ingen.`),
-    h('ul', { class: 'menu' },
+    h('p', { class: 'muted' }, `Hal 1 · ${p.done} af ${p.total} rækker færdige. Tom = ikke optalt, 0 = ingen.`),
+    h('ul', { class: 'cards' },
       SIDES.map(s => {
         const b = p.bySide[s.id];
         const full = b.done === b.total;
         return h('li', {}, h('a', { href: `#/count/${s.id}`, 'aria-label': s.name },
-          h('span', { class: 'ic' + (full ? ' ok' : ''), 'aria-hidden': 'true' }, s.name.slice(5, 7)),
+          h('span', { class: 'dot num' + (full ? ' ok' : ''), 'aria-hidden': 'true' }, s.name.slice(5, 7)),
           h('span', { class: 't' }, s.name, h('span', { class: 's' }, `${b.done} af ${b.total} rækker`)),
           h('span', { class: 'chev', 'aria-hidden': 'true' })));
       }),
       h('li', {}, h('a', { href: '#/count/crates', 'aria-label': 'Trækasser og paller' },
-        h('span', { class: 'ic', 'aria-hidden': 'true' }, 'TK'),
+        h('span', { class: 'dot num', 'aria-hidden': 'true' }, 'TK'),
         h('span', { class: 't' }, 'Trækasser og paller', h('span', { class: 's' }, `${crateCount} af 6 felter udfyldt`)),
         h('span', { class: 'chev', 'aria-hidden': 'true' }))),
     ),
@@ -35,11 +35,11 @@ export function renderRows(root, { state, params }) {
   root.append(
     back('#/count', 'Alle gange'),
     h('h1', {}, side.name),
-    h('ul', { class: 'menu rows' }, side.rows.map((r, i) => {
+    h('ul', { class: 'cards rows' }, side.rows.map((r, i) => {
       const row = getRow(state, side.id, i);
       const n = TYPES.filter(t => getVal(state, side.id, i, t.id) !== null).length;
       return h('li', {}, h('a', { href: `#/count/${side.id}/${i}`, 'aria-label': r },
-        h('span', { class: 'ic' + (row.done ? ' ok' : ''), 'aria-hidden': 'true' }, row.done ? '✓' : String(i + 1)),
+        h('span', { class: 'dot num' + (row.done ? ' ok' : ''), 'aria-hidden': 'true' }, row.done ? '✓' : String(i + 1)),
         h('span', { class: 't' }, r, h('span', { class: 's' }, row.done ? 'Færdig' : n ? `${n} af 6 talt` : 'Mangler')),
         h('span', { class: 'chev', 'aria-hidden': 'true' })));
     })),
