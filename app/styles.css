@@ -99,3 +99,24 @@ summary{min-height:44px;display:flex;align-items:center;color:var(--ink-2);curso
 .okv{color:var(--done)}
 .banner{background:var(--paper);border-left:4px solid var(--tape);padding:10px 12px;font-size:15px;margin:0 0 10px}
 .stack{display:grid;gap:10px;margin-top:22px}
+
+/* etiket */
+.preview{background:var(--line);border-radius:var(--r);padding:16px;margin-top:16px;display:grid;place-items:center}
+.label{background:#fff;color:#000;width:100%;border-radius:4px;padding:3% 4%;display:grid;grid-template-rows:auto auto auto 1fr;font-family:Helvetica,Arial,sans-serif;overflow:hidden;container-type:inline-size}
+.lb-code svg{display:block;width:100%;height:calc(100cqw * var(--r) * .42)}
+.lb-k{font-size:calc(100cqw * var(--r) * .15);line-height:1.15;font-weight:800;text-align:center;letter-spacing:.04em;margin-top:1%}
+.lb-name{font-size:calc(100cqw * var(--r) * .075);line-height:1.25;text-align:center;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-foot{display:flex;justify-content:space-between;align-items:end;font-size:calc(100cqw * var(--r) * .07);line-height:1.2;font-weight:600}
+.drinks{list-style:none;margin:0}
+.drinks small{display:block;color:var(--ink-2);font-size:13px}
+.acts{display:flex;gap:6px;flex:none}
+.acts button{min-height:40px;font-size:15px;padding:0 12px}
+.drink-form{margin-top:8px}
+@media print{
+  html,body{background:#fff!important;min-height:0!important;padding:0!important;margin:0}
+  .bar, main > :not(.preview), .preview > :not(.label){display:none!important}
+  main{padding:0;margin:0;max-width:none}
+  .preview{padding:0;margin:0;background:none;display:block}
+  .label{max-width:none!important;aspect-ratio:auto!important;border-radius:0;break-inside:avoid;grid-template-rows:auto auto auto 1fr;overflow:hidden}
+  .lb-k{margin-top:1mm}
+}

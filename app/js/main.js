@@ -4,6 +4,8 @@ import { renderLogin } from './ui/login.js';
 import { renderSides, renderRows, renderRow, renderCrates } from './ui/count.js';
 import { renderSummary } from './ui/summary.js';
 import { SIDES } from './data.js';
+import { renderLabel } from './ui/label.js';
+import { renderDrinks } from './ui/drinks.js';
 
 let state = loadState();
 let cleanup = null;
@@ -30,6 +32,8 @@ const routes = [
   [/^count\/(g\d\d[ul])\/(\d+)$/, renderRow, ([id]) => SIDES.find(s => s.id === id)?.name || ''],
   [/^count\/(g\d\d[ul])$/, renderRows, ([id]) => SIDES.find(s => s.id === id)?.name || ''],
   [/^summary$/, renderSummary, 'Samlet oversigt'],
+  [/^label$/, renderLabel, 'Etiketgenerator'],
+  [/^drinks$/, renderDrinks, 'Drikkeliste'],
 ];
 export function addRoute(re, fn, title) { routes.push([re, fn, title]); }
 

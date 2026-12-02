@@ -108,10 +108,74 @@ def test_counting_flow(browser, base):
 @ui
 def test_no_stray_null_text(browser, base):
     ctx, page, errors = new_page(browser, base)
-    for h in ['#/count/g08u/0', '#/summary', '#/count', '#/count/g08u', '#/count/crates', '#/login']:
+    for h in ['#/count/g08u/0', '#/summary', '#/count', '#/count/g08u', '#/count/crates', '#/login', '#/label', '#/drinks']:
         page.goto(base + h); page.wait_for_timeout(150)
         txt = page.locator('main').inner_text()
         assert 'null' not in txt and 'undefined' not in txt and 'object HTML' not in txt, (h, txt[-80:])
+    ctx.close()
+
+@ui
+def test_label_and_drinks(browser, base):
+    import datetime
+    ctx, page, errors = new_page(browser, base)
+    page.on('dialog', lambda d: d.accept())
+    page.get_by_role('link', name='Etiketgenerator').click()
+    lab = page.locator('.label')
+    expect(lab).to_contain_text('K532')
+    expect(lab).to_contain_text('Pink grapefrugtsaft 50 cl')
+    page.get_by_label('Drikkevare').select_option(label='Appelsinjuice 750 ml – K745')
+    page.get_by_label('Lokation').select_option('A_AARHUS')
+    today = datetime.date.today().strftime('%d-%m-%Y')
+    expect(lab).to_contain_text('K745')
+    expect(lab).to_contain_text(today)
+    expect(lab).to_contain_text('A_AARHUS')
+    assert lab.locator('svg').count() == 1
+    aria = lab.locator('svg').get_attribute('aria-label')
+    assert '70260066K745' in aria, aria
+    page.screenshot(path=os.path.join(OUT, 'label.png'))
+    lb = lab.bounding_box(); ft = lab.locator('.lb-foot').bounding_box()
+    assert ft['y'] + ft['height'] <= lb['y'] + lb['height'] + 0.5, ('footer clipped', ft, lb)
+    with page.expect_download() as dl:
+        page.get_by_role('button', name='Del som billede').click()
+    assert dl.value.suggested_filename == 'etiket-K745.png'
+    assert open(dl.value.path(), 'rb').read(8) == b'\x89PNG\r\n\x1a\n'
+    page.get_by_role('link', name='Rediger drikkeliste').click()
+    page.get_by_label('Navn').fill('Test, æble')
+    page.get_by_label('K-kode').fill('æ')
+    page.get_by_role('button', name='Tilføj').click()
+    expect(page.get_by_text('Kun bogstaver og tal')).to_be_visible()
+    page.get_by_label('K-kode').fill('k999')
+    page.get_by_role('button', name='Tilføj').click()
+    expect(page.get_by_text('Test, æble')).to_be_visible()
+    # delete the selected drink (K745) -> label falls back to first
+    page.get_by_role('button', name='Slet Appelsinjuice 750 ml').click()
+    page.goto(base + '#/label')
+    page.get_by_label('Drikkevare').select_option(label='Test, æble – K999')
+    expect(page.locator('.label')).to_contain_text('K999')
+    page.goto(base + '#/drinks')
+    page.get_by_role('button', name='Slet Test, æble').click()
+    page.goto(base + '#/label')
+    expect(page.locator('.label')).to_contain_text('K532')
+    assert not errors, errors
+    ctx.close()
+
+@ui
+def test_label_prints_one_page(browser, base):
+    import pypdf
+    ctx, page, errors = new_page(browser, base)
+    for w, hh in [(100, 50), (60, 40)]:
+        page.goto(base + '#/label')
+        if not page.get_by_label('Bredde, mm').is_visible(): page.locator('summary').click()
+        page.get_by_label('Bredde, mm').fill(str(w)); page.get_by_label('Bredde, mm').dispatch_event('change')
+        page.get_by_label('Højde, mm').fill(str(hh)); page.get_by_label('Højde, mm').dispatch_event('change')
+        page.emulate_media(media='print')
+        path = os.path.join(OUT, f'label-{w}x{hh}.pdf')
+        page.pdf(path=path, prefer_css_page_size=True, print_background=True)
+        page.emulate_media(media='screen')
+        r = pypdf.PdfReader(path)
+        size = [round(float(x) / 72 * 25.4) for x in r.pages[0].mediabox[2:]]
+        assert len(r.pages) == 1 and size == [w, hh], (len(r.pages), size)
+        assert 'A_BARRIT' in r.pages[0].extract_text()
     ctx.close()
 
 def main(names):
