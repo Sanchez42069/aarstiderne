@@ -8,10 +8,13 @@ Al data gemmes kun på telefonen. Appen har ingen server og ingen login.
 
 Appen består kun af filerne i mappen `app/`. De skal ligge på en adresse med **https**, ellers kan iPhonen ikke installere appen.
 
-### A) GitHub Pages (nemmest)
-1. Opret et repository på GitHub, fx `hal1`, og læg hele projektet derind.
-2. Gå til **Settings → Pages**. Vælg **GitHub Actions**, eller vælg "Deploy from a branch" med mappen `/app` (flyt i så fald indholdet af `app/` op i roden af en `gh-pages`-gren).
-3. Adressen bliver `https://<dit-brugernavn>.github.io/hal1/`.
+### A) GitHub Pages
+Repoet har allerede et workflow (`.github/workflows/pages.yml`), som udgiver mappen `app/` hver gang den ændres på `main`.
+1. Gå til **Settings → Pages** og vælg **Source: GitHub Actions**.
+2. Kør workflowet én gang under **Actions → Udgiv app til GitHub Pages → Run workflow** (eller merge en ændring i `app/`).
+3. Adressen bliver `https://<dit-brugernavn>.github.io/<repo-navn>/`.
+
+På en gratis GitHub-konto virker Pages kun, hvis repoet er **public**. Er det privat, så brug VPS'en (B).
 
 ### B) Din egen VPS
 1. Kopiér indholdet af `app/` til en mappe, som webserveren viser, fx `/var/www/hal1/`.
