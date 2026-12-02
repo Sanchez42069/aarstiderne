@@ -1,11 +1,16 @@
 import { loadState, saveState } from './store.js';
 import { renderHome } from './ui/home.js';
 import { renderLogin } from './ui/login.js';
+import { renderSides, renderRows, renderRow, renderCrates } from './ui/count.js';
+import { renderSummary } from './ui/summary.js';
+import { SIDES } from './data.js';
 
 let state = loadState();
 let cleanup = null;
 const root = document.getElementById('app');
 const barTitle = document.getElementById('bar-title');
+// views may pass arrays and null/false placeholders; flatten and drop them
+root.append = (...nodes) => Element.prototype.append.apply(root, nodes.flat(Infinity).filter(n => n !== null && n !== undefined && n !== false));
 
 export const getState = () => state;
 
@@ -20,6 +25,11 @@ const go = hash => { location.hash = hash; };
 const routes = [
   [/^$/, renderHome, ''],
   [/^login$/, renderLogin, 'Scanner-login'],
+  [/^count$/, renderSides, 'Optælling'],
+  [/^count\/crates$/, renderCrates, 'Trækasser og paller'],
+  [/^count\/(g\d\d[ul])\/(\d+)$/, renderRow, ([id]) => SIDES.find(s => s.id === id)?.name || ''],
+  [/^count\/(g\d\d[ul])$/, renderRows, ([id]) => SIDES.find(s => s.id === id)?.name || ''],
+  [/^summary$/, renderSummary, 'Samlet oversigt'],
 ];
 export function addRoute(re, fn, title) { routes.push([re, fn, title]); }
 
@@ -32,7 +42,7 @@ export function render() {
   root.replaceChildren();
   root.dataset.path = path;
   barTitle.textContent = typeof hit[2] === 'function' ? hit[2](params, state) : hit[2];
-  cleanup = hit[1](root, { state, update, go, params }) || null;
+  cleanup = hit[1](root, { state, update, go, params, getState }) || null;
   window.scrollTo(0, scrollY);
 }
 

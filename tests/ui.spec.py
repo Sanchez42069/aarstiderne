@@ -55,6 +55,65 @@ def test_home_and_login(browser, base):
     assert not errors, errors
     ctx.close()
 
+@ui
+def test_counting_flow(browser, base):
+    ctx, page, errors = new_page(browser, base)
+    page.get_by_role('link', name='Optælling').click()
+    expect(page.get_by_role('link', name='Gang 08 · Ulige')).to_be_visible()
+    page.get_by_role('link', name='Gang 08 · Ulige').click()
+    page.get_by_role('link', name='08-01 til 08-09').click()
+    expect(page.locator('.sign')).to_contain_text('08-01')
+    expect(page.get_by_text('Række 1 af 5')).to_be_visible()
+    eps_minus = page.get_by_role('button', name='Træk én fra EPS-kasse')
+    eps_plus = page.get_by_role('button', name='Læg én til EPS-kasse')
+    eps_val = page.get_by_role('button', name='EPS-kasse antal')
+    eps_minus.click()
+    expect(eps_val).to_have_text('–')
+    for _ in range(3): eps_plus.click()
+    expect(eps_val).to_have_text('3')
+    page.get_by_role('button', name='Færdig, næste').click()
+    expect(page.get_by_text('Række 2 af 5')).to_be_visible()
+    page.screenshot(path=os.path.join(OUT, 'row.png'))
+    # type a value directly
+    page.get_by_role('button', name='EUR-palle (1/1) antal').click()
+    inp = page.get_by_label('Antal EUR-palle (1/1)')
+    inp.fill('1200'); inp.press('Enter')
+    expect(page.get_by_role('button', name='EUR-palle (1/1) antal')).to_have_text('1200')
+    page.goto(base + '#/')
+    expect(page.get_by_text('1 af 59 rækker')).to_be_visible()
+    # crates
+    page.goto(base + '#/count/crates')
+    page.get_by_label('Stor trækasser').fill('2')
+    page.get_by_label('Lille EUR-paller').fill('1')
+    page.goto(base + '#/summary')
+    expect(page.locator('[data-total="eps"]')).to_have_text('3')
+    expect(page.locator('[data-total="stor"]')).to_have_text('2')
+    expect(page.locator('[data-total="eur"]')).to_have_text('1.201')
+    expect(page.locator('[data-total="halfeur"]')).to_have_text('–')
+    expect(page.locator('[data-check="over1000"]')).to_have_text('1')
+    page.get_by_label('Håndfilm 45 cm Måltid').fill('4')
+    page.screenshot(path=os.path.join(OUT, 'summary.png'), full_page=True)
+    with page.expect_download() as dl:
+        page.get_by_role('button', name='Eksportér (CSV)').click()
+    content = open(dl.value.path(), encoding='utf-8').read()
+    assert content.startswith('\ufeffEmballagetype;'), content[:40]
+    assert 'EPS-kasse;191003;3' in content
+    assert 'Håndfilm 45 cm Måltid;196004;4' in content
+    page.on('dialog', lambda d: d.accept())
+    page.get_by_role('button', name='Nulstil optælling').click()
+    expect(page.locator('[data-total="eps"]')).to_have_text('–')
+    assert not errors, errors
+    ctx.close()
+
+@ui
+def test_no_stray_null_text(browser, base):
+    ctx, page, errors = new_page(browser, base)
+    for h in ['#/count/g08u/0', '#/summary', '#/count', '#/count/g08u', '#/count/crates', '#/login']:
+        page.goto(base + h); page.wait_for_timeout(150)
+        txt = page.locator('main').inner_text()
+        assert 'null' not in txt and 'undefined' not in txt and 'object HTML' not in txt, (h, txt[-80:])
+    ctx.close()
+
 def main(names):
     srv, base = serve()
     failed = 0
